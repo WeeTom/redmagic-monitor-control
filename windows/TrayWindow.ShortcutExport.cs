@@ -39,9 +39,9 @@ public partial class TrayWindow
             var dialog = new SaveFileDialog
             {
                 Title = L.T("导出切换到 {0} 的快捷方式", label),
-                FileName = L.T("红魔显示器 - {0}.lnk", label),
-                Filter = L.T("Windows 快捷方式 (*.lnk)|*.lnk"),
-                DefaultExt = ".lnk",
+                FileName = L.T("红魔显示器 - {0}", label),
+                Filter = L.T("可执行文件 (*.exe)|*.exe") + "|" + L.T("Windows 快捷方式 (*.lnk)|*.lnk"),
+                AddExtension = true,
                 DereferenceLinks = false,
                 OverwritePrompt = false
             };

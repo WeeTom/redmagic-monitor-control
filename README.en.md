@@ -60,7 +60,7 @@ When you export, the app checks for a second connection automatically. If it can
 
 To upgrade, quit the existing tray app and replace its EXE in the same location with the one from the 1.0.0 ZIP. The new version reuses your device bindings and existing shortcuts. [Download and run](#download-and-run)
 
-On either control page, choose the shortcut export option in the input section, select an input, and save the `.lnk` file. Open the shortcut to switch inputs. It starts the tray app if needed. Shortcuts for all four inputs try DDC first and use the bound Bluetooth connection when needed. Each shortcut points to the EXE you exported it from. If you move the EXE, export the shortcut again.
+On either control page, choose the shortcut export option in the input section and select an input. The default format is an `.exe` launcher. In Logi Options+, map a button to the exported launcher without adding any arguments. You can also select Windows shortcut (`.lnk`) in the save dialog. Both formats start the tray app if needed. If you move the tray app, export the shortcut again. All four inputs try DDC first and use the bound Bluetooth connection when needed.
 
 To build the app yourself, download and extract the source archive. [Download the 1.0.0 source ZIP](https://github.com/WeeTom/redmagic-monitor-control/archive/refs/tags/v1.0.0.zip)
 

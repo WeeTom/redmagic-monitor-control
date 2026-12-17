@@ -10,8 +10,9 @@ internal static class InputShortcut
     internal static void Save(string destination, string executable, InputSource source, bool overwrite)
     {
         string path = Path.GetFullPath(destination);
-        if (!string.Equals(Path.GetExtension(path), ".lnk", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException(L.T("快捷方式文件名需要以 .lnk 结尾。"));
+        string extension = Path.GetExtension(path).ToLowerInvariant();
+        if (extension is not (".exe" or ".lnk"))
+            throw new ArgumentException(L.T("快捷方式文件名需要以 .exe 或 .lnk 结尾。"));
         if (!Path.IsPathFullyQualified(executable) || !File.Exists(executable))
             throw new FileNotFoundException(L.T("找不到快捷方式的目标程序。"), executable);
 
@@ -25,16 +26,39 @@ internal static class InputShortcut
             arguments += $" --data-dir \"{directory}{new string('\\', trailingSlashes)}\"";
         }
 
-        string temporary = Path.Combine(Path.GetDirectoryName(path)!, $".{Guid.NewGuid():N}.lnk");
+        string temporary = Path.Combine(Path.GetDirectoryName(path)!, $".{Guid.NewGuid():N}{extension}");
         try
         {
-            WriteShellLink(temporary, executable, arguments, L.T("切换红魔显示器到 {0}", InputSources.Name(source)));
-            File.Move(temporary, path, overwrite);
+            if (extension == ".exe")
+                WriteLauncher(temporary, executable, arguments);
+            else
+                WriteShellLink(temporary, executable, arguments, L.T("切换红魔显示器到 {0}", InputSources.Name(source)));
+            try { File.Move(temporary, path, overwrite); }
+            catch (UnauthorizedAccessException) when (overwrite && extension == ".exe")
+            {
+                // Windows can briefly keep a just-exited launcher mapped.
+                System.Threading.Thread.Sleep(100);
+                File.Move(temporary, path, overwrite: true);
+            }
         }
         finally
         {
             File.Delete(temporary);
         }
+    }
+
+    private static void WriteLauncher(string path, string executable, string arguments)
+    {
+        using var template = typeof(InputShortcut).Assembly.GetManifestResourceStream("ShortcutLauncher.exe")
+            ?? throw new InvalidOperationException(L.T("找不到快捷方式的目标程序。"));
+        using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        template.CopyTo(file);
+        // The launcher reads the offset of these two strings from the last eight bytes.
+        long offset = file.Position;
+        using var writer = new BinaryWriter(file);
+        writer.Write(executable);
+        writer.Write(arguments);
+        writer.Write(offset);
     }
 
     private static void WriteShellLink(string path, string executable, string arguments, string description)

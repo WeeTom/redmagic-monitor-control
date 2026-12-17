@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
@@ -14,6 +15,7 @@ internal static class ShortcutCommandChecks
             string file = Path.Combine(path, "切换输入.lnk");
             string executable = Path.Combine(path, "红魔 Monitor.exe");
             File.Copy(Environment.ProcessPath!, executable);
+            string launcher = Path.Combine(path, "切换输入.exe");
             foreach (var source in InputSources.All)
             {
                 InputShortcut.Save(file, executable, source, overwrite: File.Exists(file));
@@ -21,11 +23,13 @@ internal static class ShortcutCommandChecks
                 Check(string.Equals(targetPath, executable, StringComparison.OrdinalIgnoreCase)
                     && ShortcutChannel.TryParse(arguments.Split(' '), out var parsed, out var directory)
                     && parsed == source && directory == null, $"exported {source} shell link round trip");
+                CheckLauncher(launcher, source, $"--switch-input|{InputSources.CommandToken(source)}");
             }
             string previous = TraySettings.DirectoryPath;
             try
             {
                 TraySettings.SetDataDirectory(path);
+                CheckLauncher(launcher, InputSource.DisplayPort, $"--switch-input|dp|--data-dir|{path}");
                 InputShortcut.Save(file, executable, InputSource.DisplayPort, overwrite: true);
                 var (_, arguments) = Load(file);
                 Check(arguments == $"--switch-input dp --data-dir \"{path}\"", "Unicode profile arguments in exported shell link");
@@ -42,6 +46,15 @@ internal static class ShortcutCommandChecks
                 Check(!ShortcutChannel.TryParse(invalid, out _, out _), "reject " + string.Join(" ", invalid));
         }
         finally { folder.Delete(true); }
+    }
+
+    private static void CheckLauncher(string path, InputSource source, string expected)
+    {
+        InputShortcut.Save(path, Environment.ProcessPath!, source, overwrite: File.Exists(path));
+        var start = new ProcessStartInfo(path) { UseShellExecute = false, CreateNoWindow = true };
+        start.Environment["REDMAGIC_TEST_ARGUMENTS"] = expected;
+        using var process = Process.Start(start)!;
+        Check(process.WaitForExit(15000) && process.ExitCode == 42, $"no-argument EXE forwards {expected} and exit code");
     }
 
     private static (string Target, string Arguments) Load(string file)

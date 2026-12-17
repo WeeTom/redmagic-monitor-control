@@ -21,4 +21,5 @@
     <EmbeddedResource Include="Icons\TrayBlack.ico" LogicalName="TrayBlack.ico" />
     <EmbeddedResource Include="Icons\TrayWhite.ico" LogicalName="TrayWhite.ico" />
   </ItemGroup>
+  <Import Project="ShortcutLauncher.targets" />
 </Project>

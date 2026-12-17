@@ -1,0 +1,25 @@
+<Project>
+  <!-- Compile once against the .NET Framework included with Windows 10/11.
+       Exporting a shortcut requires neither an SDK nor a separate runtime. -->
+  <PropertyGroup>
+    <LauncherSource>$(MSBuildThisFileDirectory)ShortcutLauncher.cs</LauncherSource>
+    <LauncherIcon>$(MSBuildThisFileDirectory)Icons\Monitor.ico</LauncherIcon>
+    <LauncherOutput>$(BaseIntermediateOutputPath)$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\ShortcutLauncher.exe</LauncherOutput>
+    <LauncherFramework>$(SystemRoot)\Microsoft.NET\Framework64\v4.0.30319</LauncherFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="ShortcutLauncher.cs" />
+    <EmbeddedResource Include="$(LauncherOutput)" LogicalName="ShortcutLauncher.exe" WithCulture="false" />
+  </ItemGroup>
+  <Target Name="BuildShortcutLauncher" BeforeTargets="PrepareResourceNames"
+          Inputs="$(LauncherSource);$(LauncherIcon);$(MSBuildThisFileFullPath)" Outputs="$(LauncherOutput)">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Csc Sources="$(LauncherSource)" OutputAssembly="$(LauncherOutput)" TargetType="winexe"
+         NoConfig="true" NoStandardLib="true" Optimize="true" Deterministic="true"
+         References="$(LauncherFramework)\mscorlib.dll;$(LauncherFramework)\System.dll"
+         Win32Icon="$(LauncherIcon)" />
+    <ItemGroup>
+      <FileWrites Include="$(LauncherOutput)" />
+    </ItemGroup>
+  </Target>
+</Project>

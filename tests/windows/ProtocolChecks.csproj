@@ -20,4 +20,5 @@
     <Compile Include="$(TraySource)\NvDdcVolume.cs" Link="NvDdcVolume.cs" />
     <Compile Include="$(TraySource)\TraySettings.cs" Link="TraySettings.cs" />
   </ItemGroup>
+  <Import Project="$(TraySource)\ShortcutLauncher.targets" />
 </Project>

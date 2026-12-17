@@ -1,5 +1,12 @@
 using RedMagicMonitor;
 
+// Act as the tray executable when invoked by an exported launcher.
+if (Environment.GetEnvironmentVariable("REDMAGIC_TEST_ARGUMENTS") is string expected)
+{
+    Environment.ExitCode = args.SequenceEqual(expected.Split('|')) ? 42 : 1;
+    return;
+}
+
 static byte[] Hex(string value) => Convert.FromHexString(value.Replace(" ", ""));
 static void Expect(bool matches, string test)
 {

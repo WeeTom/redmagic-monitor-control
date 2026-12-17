@@ -27,8 +27,9 @@ internal static class LocalizationChecks
                     throw new InvalidDataException($"Invalid localization for '{key}' in {locale}");
             }
             Check(L.T("Windows 快捷方式 (*.lnk)|*.lnk").EndsWith("(*.lnk)|*.lnk", StringComparison.Ordinal) &&
-                L.T("红魔显示器 - {0}.lnk", "HDMI 1").EndsWith("HDMI 1.lnk", StringComparison.Ordinal),
-                $"{locale} shell-link export");
+                L.T("可执行文件 (*.exe)|*.exe").EndsWith("(*.exe)|*.exe", StringComparison.Ordinal) &&
+                L.T("红魔显示器 - {0}", "HDMI 1").EndsWith("HDMI 1", StringComparison.Ordinal),
+                $"{locale} shortcut export");
             Check(L.T("读取 VCP 0x{0:X2} 失败 {1}", 10, "error").Contains("0x0A") &&
                 L.T("¥{0:N2}", 6.66m).Contains(6.66m.ToString("N2", CultureInfo.CurrentCulture)),
                 $"{locale} localized formatted values");
